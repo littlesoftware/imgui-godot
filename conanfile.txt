@@ -1,0 +1,9 @@
+[requires]
+freetype/2.15.0
+
+[generators]
+CMakeDeps
+CMakeToolchain
+
+[layout]
+cmake_layout

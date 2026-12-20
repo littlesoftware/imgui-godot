@@ -1,4 +1,4 @@
-target_sources(imgui-godot-native PRIVATE
+target_sources(imgui-godot PRIVATE
     CanvasRenderer.cpp
     CanvasRenderer.h
     common.h

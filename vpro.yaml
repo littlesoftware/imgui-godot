@@ -1,0 +1,13 @@
+conan:
+  exec:
+    - conan install . --build=missing -s build_type=Debug -o *:shared=False
+    - ln -sf build/Debug/compile_commands.json compile_commands.json
+
+config:
+  exec:
+    - cmake --preset conan-debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+build:
+  depends: [config]
+  exec:
+    - cmake --build --preset conan-debug --target imgui-godot

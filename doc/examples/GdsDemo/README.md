@@ -1,5 +1,0 @@
-Run:
-
-```
-godotenv addons install
-```
