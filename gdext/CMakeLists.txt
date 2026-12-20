@@ -38,8 +38,8 @@ target_compile_features(${TARGET} PRIVATE cxx_std_20)
 target_compile_definitions(${TARGET} PUBLIC
   IMGUI_USER_CONFIG="imconfig-godot.h"
   IMGUI_ENABLE_FREETYPE
-  IGN_EXPORT
   PRIVATE IMGUI_GODOT_BUILD
+  PRIVATE IGN_EXPORT
 )
 
 add_subdirectory(src)
