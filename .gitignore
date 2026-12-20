@@ -10,6 +10,8 @@ Properties/
 build/
 build.*/
 msvc.*/
+CMakeUserPresets.json
+compile_commands.json
 *.so
 *.dylib
 *.framework

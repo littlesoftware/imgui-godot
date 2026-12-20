@@ -59,53 +59,53 @@ void sync_modules()
 
 void initialize_ign_module(ModuleInitializationLevel p_level)
 {
-    if (p_level == MODULE_INITIALIZATION_LEVEL_SERVERS)
-    {
-        ImGui::CreateContext();
-        ClassDB::register_internal_class<ImGuiSync>();
-    }
-
-    if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE)
-        return;
-
-    ClassDB::register_internal_class<ImGuiLayer>();
-    ClassDB::register_internal_class<ImGuiControllerHelper>();
-    ClassDB::register_class<ImGuiController>();
-    ClassDB::register_class<ImGuiGD>();
-    ClassDB::register_internal_class<ImGuiWindow>();
-    register_imgui_api();
-
-    gd = memnew(ImGuiGD);
-    Engine::get_singleton()->register_singleton("ImGuiGD", gd);
-    sync_modules();
-
-    if (!ProjectSettings::get_singleton()->has_setting("autoload/ImGuiRoot"))
-    {
-        UtilityFunctions::push_warning(
-            "[imgui-godot] Plugin is not enabled. If you call ImGui methods, your project will crash!");
-    }
 }
 
-void uninitialize_ign_module(ModuleInitializationLevel p_level)
+namespace imgui::godot
 {
-    if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE)
-        return;
 
-    Engine::get_singleton()->unregister_singleton("ImGuiGD");
-    memdelete(gd);
-    unregister_imgui_api();
-}
-
-extern "C" {
-GDExtensionBool GDE_EXPORT ign_init(GDExtensionInterfaceGetProcAddress p_get_proc_address,
-                                    GDExtensionClassLibraryPtr p_library, GDExtensionInitialization* r_initialization)
+void initialize( ::godot::ModuleInitializationLevel level )
 {
-    GDExtensionBinding::InitObject init_obj(p_get_proc_address, p_library, r_initialization);
+  if( level == MODULE_INITIALIZATION_LEVEL_SERVERS )
+  {
+    ImGui::CreateContext();
+    ClassDB::register_internal_class<ImGuiSync>();
+  }
 
-    init_obj.register_initializer(initialize_ign_module);
-    init_obj.register_terminator(uninitialize_ign_module);
-    init_obj.set_minimum_library_initialization_level(MODULE_INITIALIZATION_LEVEL_SERVERS);
+  if( level != MODULE_INITIALIZATION_LEVEL_SCENE )
+    return;
 
-    return init_obj.init();
+  ClassDB::register_internal_class<ImGuiLayer>();
+  ClassDB::register_internal_class<ImGuiControllerHelper>();
+  ClassDB::register_class<ImGuiController>();
+  ClassDB::register_class<ImGuiGD>();
+  ClassDB::register_internal_class<ImGuiWindow>();
+  register_imgui_api();
+
+  gd = memnew(ImGuiGD);
+  Engine::get_singleton()->register_singleton("ImGuiGD", gd);
+  sync_modules();
+
+  if( !ProjectSettings::get_singleton()->has_setting("autoload/ImGuiRoot") &&
+      level == ::godot::MODULE_INITIALIZATION_LEVEL_SCENE &&
+      !::godot::Engine::get_singleton()->is_editor_hint() )
+  {
+    ::godot::ProjectSettings::get_singleton()->set_setting(
+        "autoload/ImGuiRoot",
+        "*res://addons/imgui-godot/data/ImGuiRoot.tscn" );
+    UtilityFunctions::print(
+        "[imgui-godot] Added ImGuiRoo in your project");
+  }
 }
+
+void shutdown( ::godot::ModuleInitializationLevel level )
+{
+  if( level != MODULE_INITIALIZATION_LEVEL_SCENE )
+    return;
+
+  Engine::get_singleton()->unregister_singleton("ImGuiGD");
+  memdelete(gd);
+  unregister_imgui_api();
 }
+
+}  // namespace imgui::godot
