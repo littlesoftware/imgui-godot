@@ -4,6 +4,35 @@ set(TARGET imgui-godot)
 
 find_package(freetype CONFIG REQUIRED)
 
+# generate gen files
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+
+set(VENV_DIR "${CMAKE_CURRENT_BINARY_DIR}/.venv")
+set(VENV_PYTHON "${VENV_DIR}/bin/python")
+
+if(NOT EXISTS "${VENV_PYTHON}")
+    execute_process(
+        COMMAND ${Python3_EXECUTABLE} -m venv "${VENV_DIR}"
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+
+    execute_process(
+        COMMAND "${VENV_PYTHON}" -m pip install ply
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+endif()
+
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/gen/imgui_bindings.gen.h")
+    execute_process(
+        COMMAND ${CMAKE_COMMAND} -E env
+            "PATH=${VENV_DIR}/bin:$ENV{PATH}"
+            "${VENV_PYTHON}" scripts/gds_bindings.py
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+endif()
+
+# add library
 add_library(${TARGET} SHARED)
 target_compile_features(${TARGET} PRIVATE cxx_std_20)
 target_compile_definitions(${TARGET} PUBLIC
