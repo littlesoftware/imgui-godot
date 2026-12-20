@@ -1,88 +1,95 @@
 # Dear ImGui plugin for Godot 4
 
-![](https://img.shields.io/static/v1?label=Godot&message=4.2&color=blue&logo=godotengine)
-![](https://img.shields.io/static/v1?label=Godot&message=4.3&color=blue&logo=godotengine)
-![](https://img.shields.io/static/v1?label=Godot&message=4.4&color=blue&logo=godotengine)
+![](https://img.shields.io/static/v1?label=Godot&message=4.6&color=blue&logo=godotengine)
 
-![](https://github.com/pkdawson/imgui-godot/actions/workflows/dotnet.yml/badge.svg)
 ![](https://github.com/pkdawson/imgui-godot/actions/workflows/godot.yml/badge.svg)
 
 ![screenshot](doc/screenshot.png)
 
-[Dear ImGui](https://github.com/ocornut/imgui) is a popular library for rapidly building tools for debugging and development. This plugin allows you to use ImGui in Godot with C# (with the aid of [ImGui.NET](https://github.com/ImGuiNET/ImGui.NET)), C++, and GDScript.
+[Dear ImGui](https://github.com/ocornut/imgui) is a popular library for rapidly building tools for debugging and development. This project allows you to use ImGui in Godot c++ GDExtension and GDScript.
 
-After installing the plugin, usage is as simple as this:
+After installing the library, usage is as simple as this:
 
-```csharp
-public partial class MyNode : Node
-{
-    public override void _Process(double delta)
-    {
-        ImGui.Begin("ImGui on Godot 4");
-        ImGui.Text("hello world");
-        ImGui.End();
-    }
-}
+```c++
 ```
 
 ```gdscript
 extends Node
 
-func _process(delta):
+func _ready():
+  ImGuiGD.Connect(_draw_gui)
+
+func _draw_gui():
     ImGui.Begin("My Window")
     ImGui.Text("hello from GDScript")
     ImGui.End()
 ```
 
-## Download
+## Getting Started
 
-If you only need C# support with basic features, you can use the `csharp-only` package. Otherwise,
-download the full package which includes GDExtension binaries.
+1. Via cmake FetchContent with git clone
 
-[![download](https://img.shields.io/static/v1?label=imgui-godot&message=latest%20release&color=blueviolet&logo=github)](https://github.com/pkdawson/imgui-godot/releases/latest)
+2. Copy addons to you project
 
-You can also find Dear ImGui for Godot in the Asset Library.
+3. Need add godot-cpp. You can do it via cmake
+```cmake
+FetchContent_Declare(
+  godotcpp
+  GIT_REPOSITORY https://github.com/godotengine/godot-cpp.git
+  GIT_TAG 10.0.0-rc1
+  GIT_PROGRESS TRUE
+)
+set(GODOTCPP_USE_HOT_RELOAD ON CACHE BOOL "" FORCE)
+set(GODOTCPP_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
 
-## Getting Started (C#)
+if(MSVC)
+  set(GODOTCPP_TARGET "$<IF:$<CONFIG:Debug>,template_debug,template_release>" CACHE STRING "" FORCE)
+else()
+  if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(GODOTCPP_TARGET template_debug CACHE STRING "" FORCE)
+  else()
+    set(GODOTCPP_TARGET template_release CACHE STRING "" FORCE)
+  endif()
+endif()
 
-1. Create a project and, if you haven't already added some C# code, use `Project > Tools > C# > Create C# solution`.
+FetchContent_MakeAvailable(godotcpp)
+```
 
-2. [Install the plugin](https://docs.godotengine.org/en/stable/tutorials/plugins/editor/installing_plugins.html) by copying over the `addons` folder. Or [use GodotEnv](#package-managers).
+4. Need add freetype dependency. You can use conanfile.txt
+```txt
+[requires]
+freetype/2.15.0
+```
 
-3. In Visual Studio or another IDE, open the solution and allow unsafe code, and install `ImGui.NET` with NuGet. Set your target framework to .NET 8 or later. Save and return to Godot.
-
-    (If you prefer to manually edit the .csproj instead, refer to the demo csproj for the necessary modifications.)
-
-> [!IMPORTANT]
-> If you are using the GDExtension, you must use a version of ImGui.NET which matches the version that the GDExtension was built with.
-
-4. Back in the Godot editor, click `Build`.
-
-5. Enable the plugin in `Project > Project Settings > Plugins`.
-
-## Getting Started (GDScript)
-
-1. [Install the plugin](https://docs.godotengine.org/en/stable/tutorials/plugins/editor/installing_plugins.html) by copying over the `addons` folder from the full package which includes
-the GDExtension.
-
-2. Enable the plugin in `Project > Project Settings > Plugins`.
+5. You can build library via cmake (debug version)
+```bash
+conan install . --build=missing -s build_type=Debug -o *:shared=False
+cmake --preset conan-debug
+cmake --build --preset conan-debug
+```
 
 ## Usage
 
-In any Node's `_Process` method, use `ImGuiNET` to create your GUI. Just don't set the `ProcessPriority` in any of your Nodes to either `int.MinValue` or `int.MaxValue`.
+For enable ImGui in your project you need add node scene
+res://addons/imgui-godot/data/ImGuiRoot.tscn in autoload in Project Settings.
+Or add autoload in initialize code in c++
+```c++
+if( level == godot::MODULE_INITIALIZATION_LEVEL_SCENE &&
+  !godot::Engine::get_singleton()->is_editor_hint() )
+{
+    godot::ProjectSettings::get_singleton()->set_setting(
+        "autoload/ImGuiRoot",
+        "*res://addons/imgui-godot/data/ImGuiRoot.tscn" );
+}
+```
 
 ### Signals
 
 You can also connect to the `imgui_layout` signal, and use ImGui in the method which handles that signal. This is strongly recommended if you're using process thread groups in Godot 4.1 or later.
 
-```csharp
+```gdscript
 ImGuiGD.Connect(OnImGuiLayout);
 ```
-
-### Configuration
-
-If you want to customize fonts or other settings, create an `ImGuiConfig` resource, then go to
-`Project > Project Settings > Addons > Imgui` and set the `Config` resource path.
 
 ### Widgets
 
@@ -96,40 +103,11 @@ These methods should only be called within `_Process` or an `imgui_layout` callb
 
 This is the rest of the public API. You typically won't need to call any of these methods directly.
 
-That's about it. Everything else is provided by ImGui itself, via ImGui.NET.
-
-### Export
-
-See the wiki page [Export](https://github.com/pkdawson/imgui-godot/wiki/Export) for details about
-exporting without ImGui, such as for release builds or for mobile platforms.
-
-### Examples
-
-There are several [example projects](https://github.com/pkdawson/imgui-godot/tree/master/doc/examples)
-showing off different features. [GdsGameProject](https://github.com/pkdawson/imgui-godot/tree/master/doc/examples/GdsGameProject)
-and [CSharpGameProject](https://github.com/pkdawson/imgui-godot/tree/master/doc/examples/CSharpGameProject)
-try to demonstrate "best practices", particularly for setting up a typical project for export.
-
-## Package managers
-
-If you only need C# support (no GDExtension), you can use [GodotEnv](https://github.com/chickensoft-games/GodotEnv/)
-to install and update imgui-godot. The configuration should be something like:
-
-```json
-{
-  "addons": {
-    "imgui-godot": {
-      "url": "https://github.com/pkdawson/imgui-godot",
-      "checkout": "6.x",
-      "subfolder": "addons/imgui-godot"
-    }
-  }
-}
-```
-
 ## Credits
 
 Code written by Patrick Dawson and contributors, released under the MIT license
+
+Modifyed fork by Alfa Red
 
 Godot Logo (C) Andrea Calabró, distributed under the terms of the Creative Commons Attribution 4.0 International License (CC-BY-4.0 International) <https://creativecommons.org/licenses/by/4.0/>
 
