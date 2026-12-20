@@ -19,6 +19,7 @@ static_assert(GODOT_VERSION_MAJOR == 4 && GODOT_VERSION_MINOR >= 2);
 #include "ImGuiLayer.h"
 #include "ImGuiSync.h"
 #include "Viewports.h"
+#include "imgui-init.h"
 
 // avoid including cimgui.h elsewhere
 
@@ -55,10 +56,6 @@ void sync_modules()
         ImGui::GetAllocatorFunctions(&afunc, &ffunc, &ud);
         mod_init(IMGUI_VERSION_NUM, ImGui::GetCurrentContext(), afunc, ffunc);
     }
-}
-
-void initialize_ign_module(ModuleInitializationLevel p_level)
-{
 }
 
 namespace imgui::godot
