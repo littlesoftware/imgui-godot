@@ -100,21 +100,6 @@ void terminatorGameModule( ModuleInitializationLevel level )
 }
 ```
 
-## Usage
-
-For enable ImGui in your project you need add node scene
-res://addons/imgui-godot/data/ImGuiRoot.tscn in autoload in Project Settings.
-Or add autoload in initialize code in c++
-```c++
-if( level == godot::MODULE_INITIALIZATION_LEVEL_SCENE &&
-  !godot::Engine::get_singleton()->is_editor_hint() )
-{
-    godot::ProjectSettings::get_singleton()->set_setting(
-        "autoload/ImGuiRoot",
-        "*res://addons/imgui-godot/data/ImGuiRoot.tscn" );
-}
-```
-
 ### Signals
 
 You can also connect to the `imgui_layout` signal, and use ImGui in the method which handles that signal. This is strongly recommended if you're using process thread groups in Godot 4.1 or later.
