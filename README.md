@@ -11,6 +11,17 @@
 After installing the library, usage is as simple as this:
 
 ```c++
+void MyNode::_ready()
+{
+  ::ImGui::Godot::Connect( callable_mp( this, &MyNode::onDrawGui ) );
+}
+
+void MyNode::onDrawGui()
+{
+  ImGui::Begin( "My window" );
+  ImGui::Text( "Hello from C++" );
+  ImGui::End();
+}
 ```
 
 ```gdscript
@@ -66,6 +77,27 @@ freetype/2.15.0
 conan install . --build=missing -s build_type=Debug -o *:shared=False
 cmake --preset conan-debug
 cmake --build --preset conan-debug
+```
+
+6. Add initialize and uninitialize ImGui library in registry types
+```cpp
+...
+#include <imgui-init.h>
+
+void initializeGameModule( ModuleInitializationLevel level )
+{
+  ::imgui::godot::initialize( level );
+  if( level != godot::MODULE_INITIALIZATION_LEVEL_SCENE )
+    return;
+  ...
+}
+
+void terminatorGameModule( ModuleInitializationLevel level )
+{
+  ::imgui::godot::shutdown( level );
+  if( level != godot::MODULE_INITIALIZATION_LEVEL_SCENE )
+    return;
+}
 ```
 
 ## Usage

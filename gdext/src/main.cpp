@@ -91,7 +91,7 @@ void initialize( ::godot::ModuleInitializationLevel level )
         "autoload/ImGuiRoot",
         "*res://addons/imgui-godot/data/ImGuiRoot.tscn" );
     UtilityFunctions::print(
-        "[imgui-godot] Added ImGuiRoo in your project");
+        "Added ImGui-Godot in project");
   }
 }
 
