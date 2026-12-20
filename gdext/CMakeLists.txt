@@ -65,5 +65,5 @@ target_link_libraries(${TARGET} PUBLIC
   freetype
 )
 
-target_include_directories(${TARGET} PRIVATE src imgui gen PUBLIC include)
+target_include_directories(${TARGET} PRIVATE src gen PUBLIC include imgui)
 set_target_properties(${TARGET} PROPERTIES PUBLIC_HEADER "include/imconfig-godot.h;include/imgui-godot.h")
