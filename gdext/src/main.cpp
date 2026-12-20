@@ -66,6 +66,9 @@ namespace imgui::godot
 
 void initialize( ::godot::ModuleInitializationLevel level )
 {
+  UtilityFunctions::push_warning(
+      "[imgui-godot] Initialize");
+
   if( level == MODULE_INITIALIZATION_LEVEL_SERVERS )
   {
     ImGui::CreateContext();

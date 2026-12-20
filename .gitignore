@@ -40,6 +40,7 @@ gdext/samples/project/addons/
 addons/imgui-godot/imgui-godot-native.gdextension
 addons/imgui-godot/include/
 scons_cache
+.cache
 doc/**/addons/
 addons/imgui-godot/include/imgui-version.txt
 export/
