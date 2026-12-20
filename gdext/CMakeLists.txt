@@ -33,7 +33,7 @@ if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/gen/imgui_bindings.gen.h")
 endif()
 
 # add library
-add_library(${TARGET} SHARED)
+add_library(${TARGET} STATIC)
 target_compile_features(${TARGET} PRIVATE cxx_std_20)
 target_compile_definitions(${TARGET} PUBLIC
   IMGUI_USER_CONFIG="imconfig-godot.h"
