@@ -180,7 +180,7 @@ inline void SyncImGuiPtrs()
 inline ImTextureID BindTexture(Texture2D* tex)
 {
     ERR_FAIL_COND_V(!tex, 0);
-    return reinterpret_cast<ImTextureID>(tex->get_rid().get_id());
+    return static_cast<ImTextureID>(tex->get_rid().get_id());
 }
 #endif
 
