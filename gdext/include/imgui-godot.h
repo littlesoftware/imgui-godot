@@ -99,12 +99,7 @@ inline void AddFont(const Ref<FontFile>& fontFile, int fontSize, bool merge = fa
     detail::ImGuiGD->call(sn, fontSize, merge, gr);
 }
 
-inline void Connect(const Callable& callable)
-{
-    ERR_FAIL_COND(!detail::GET_IMGUIGD());
-    static const StringName sn("Connect");
-    detail::ImGuiGD->call(sn, callable);
-}
+void Connect(const Callable& callable);
 
 inline void RebuildFontAtlas()
 {

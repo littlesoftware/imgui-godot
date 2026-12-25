@@ -8,7 +8,11 @@ find_package(freetype CONFIG REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 set(VENV_DIR "${CMAKE_CURRENT_BINARY_DIR}/.venv")
-set(VENV_PYTHON "${VENV_DIR}/bin/python")
+if(WIN32)
+    set(VENV_PYTHON "${VENV_DIR}/Scripts/python.exe")
+else()
+    set(VENV_PYTHON "${VENV_DIR}/bin/python")
+endif()
 
 if(NOT EXISTS "${VENV_PYTHON}")
     execute_process(
